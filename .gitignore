@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+dist/
+engine/
+data/
+.receiver-download/
+*.user
+*.suo
+*.log
+*.pdb
+.vs/
+.idea/
+preview.png
+control-preview*.png
