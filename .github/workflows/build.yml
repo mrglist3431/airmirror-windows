@@ -1,0 +1,55 @@
+name: Build and test
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+      - name: Check input handling
+        run: dotnet run --project tests/InputChecks.csproj -c Release
+      - name: Build portable package
+        shell: pwsh
+        run: ./build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirMirror-windows-x64
+          path: |
+            dist/AirMirror-windows-x64.zip
+            dist/SHA256SUMS.txt
+  release:
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: AirMirror-windows-x64
+          path: release-assets
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            version=$(sed -n 's/.*<Version>\([^<]*\)<\/Version>.*/\1/p' source/AirMirror.csproj | tr -d '\r')
+            tag="v$version"
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release $tag already exists; leaving its assets unchanged."
+          else
+            gh release create "$tag" release-assets/* --target "$GITHUB_SHA" --title "AirMirror $tag" --notes-file RELEASE_NOTES.md
+          fi

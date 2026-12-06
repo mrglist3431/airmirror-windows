@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AirMirror</AssemblyName>
+    <Version>1.1.1</Version>
+    <ApplicationIcon>Assets\AirMirror.ico</ApplicationIcon>
+    <RestoreSources></RestoreSources>
+  </PropertyGroup>
+  <ItemGroup><Resource Include="Assets\AirMirror.ico"/><Resource Include="Assets\AirMirror.png"/></ItemGroup>
+</Project>
